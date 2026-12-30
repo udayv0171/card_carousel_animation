@@ -44,8 +44,10 @@ function ServicePanel({ service, active, layer, onActivate, onHover }: PanelProp
           onClick={onActivate}
           onPointerMove={onHover}
         >
-          <span className={styles.number}>{label}</span>
-          <span className={styles.verticalTitle}>{service.title}</span>
+          <span className={styles.collapsed} aria-hidden="true">
+            <span className={styles.number}>{label}</span>
+            <span className={styles.verticalTitle}>{service.title}</span>
+          </span>
         </button>
       </h3>
       <div className={styles.viewport} id={contentId} aria-hidden={!active}>
@@ -54,6 +56,7 @@ function ServicePanel({ service, active, layer, onActivate, onHover }: PanelProp
             <img className={styles.background} src={service.background} alt="" />
           )}
           <div className={styles.copy}>
+            <span className={styles.number} aria-hidden="true">{label}</span>
             <div className={styles.title} aria-hidden="true">{service.title}</div>
             {service.description && <p className={styles.description}>{service.description}</p>}
           </div>

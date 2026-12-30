@@ -56,12 +56,14 @@
 }
 
 .accordion {
-  --panel-easing: cubic-bezier(0.32, 0.72, 0.28, 1);
-  --content-out: 190ms;
-  --content-in: 245ms ease 175ms;
-  --vertical-out: 150ms ease;
-  --vertical-in: 200ms ease 100ms;
-  --preview-in: 285ms cubic-bezier(0.16, 1, 0.3, 1) 325ms;
+  --panel-motion: 720ms cubic-bezier(0.28, 0.62, 0.17, 1);
+  --content-out: 220ms;
+  --collapsed-out: 180ms ease-in-out;
+  --collapsed-in: 180ms ease-out 70ms;
+  --heading-in: 220ms ease 180ms;
+  --description-in: 230ms ease 220ms;
+  --gradient-in: 300ms ease 180ms;
+  --preview-in: 350ms 300ms;
 
   margin-inline: calc(100% * 105 / 1280);
   aspect-ratio: 1070 / 426;
@@ -83,7 +85,7 @@
   --radius: 14px;
   position: relative;
   flex: 0 0 var(--rail);
-  transition: flex-grow 720ms var(--panel-easing);
+  transition: flex-grow var(--panel-motion);
 }
 
 .panel[data-active='true'] {
@@ -91,8 +93,8 @@
   flex-grow: 10;
 }
 
-/* Extend only the painted surface under the next card toward the active one.
-   The active outline, flex widths and button hit areas stay on their own bounds. */
+/* The outline and artwork slide underneath the next card. The button and
+   collapsed labels always occupy just the visible portion of the panel. */
 .surface {
   position: absolute;
   inset: 0;
@@ -100,7 +102,7 @@
   pointer-events: none;
 }
 
-.panel:has(~ .panel[data-active='true']) .surface {
+.panel:has(~ .panel[data-active='true']) :is(.surface, .viewport) {
   right: calc(-2 * var(--radius));
 }
 
@@ -157,6 +159,7 @@
   inset: 0;
   overflow: hidden;
   border-radius: var(--radius);
+  pointer-events: none;
 }
 
 .expanded {
@@ -177,20 +180,13 @@
 
 .copy {
   position: absolute;
-  top: calc(17 * var(--unit) + 1lh);
+  top: calc(17 * var(--unit));
   left: calc(25 * var(--unit));
 }
 
 .number {
-  position: absolute;
-  top: calc(17 * var(--unit));
-  left: calc(29 * var(--unit));
+  display: block;
   color: #afafaf;
-  transition: left 780ms var(--panel-easing);
-}
-
-.panel[data-active='true'] .number {
-  left: calc(25 * var(--unit));
 }
 
 .copy .title {
@@ -209,36 +205,49 @@
   font-weight: 500;
 }
 
-/* The horizontal and vertical labels crossfade without rotating between states. */
+/* The collapsed pair shares a centreline throughout the boundary motion. */
+.collapsed {
+  position: absolute;
+  inset: calc(17 * var(--unit)) 0 calc(18 * var(--unit));
+  text-align: center;
+  transition: opacity var(--collapsed-in);
+}
+
 .verticalTitle {
   position: absolute;
-  bottom: calc(18 * var(--unit));
-  left: calc(100% - var(--rail) + 28 * var(--unit));
+  bottom: 0;
+  left: 50%;
   white-space: nowrap;
   transform-origin: bottom left;
-  transform: rotate(-90deg) translateY(100%);
-  transition: opacity var(--vertical-in);
+  transform: rotate(-90deg) translateY(50%);
 }
 
-.panel:nth-child(n + 4) .verticalTitle {
-  left: calc(100% - var(--rail) + 27 * var(--unit));
-}
-
-.panel[data-active='true'] .verticalTitle {
+.panel[data-active='true'] .collapsed {
   opacity: 0;
-  transition: opacity var(--vertical-out);
+  transition: opacity var(--collapsed-out);
 }
 
+.copy .number,
 .background,
 .title,
 .description {
   opacity: 0;
-  transition: opacity var(--content-out) ease;
+  transition: opacity var(--content-out) ease-in-out;
 }
 
-.panel[data-active='true'] :is(.background, .title, .description) {
+.panel[data-active='true'] .copy :is(.number, .title) {
   opacity: 1;
-  transition: opacity var(--content-in);
+  transition: opacity var(--heading-in);
+}
+
+.panel[data-active='true'] .description {
+  opacity: 1;
+  transition: opacity var(--description-in);
+}
+
+.panel[data-active='true'] .background {
+  opacity: 1;
+  transition: opacity var(--gradient-in);
 }
 
 .preview {
@@ -253,13 +262,15 @@
   opacity: 0;
   transform: translateY(16px);
   /* Reset the entrance offset only after the outgoing preview is invisible. */
-  transition: opacity var(--content-out) ease, transform 0s var(--content-out);
+  transition: opacity var(--content-out) ease-in-out, transform 0s var(--content-out);
 }
 
 .panel[data-active='true'] .preview {
   opacity: 1;
   transform: translateY(0);
-  transition: opacity var(--preview-in), transform var(--preview-in);
+  transition:
+    opacity var(--preview-in) ease-out,
+    transform var(--preview-in) cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .crop {
@@ -284,7 +295,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .accordion .panel,
-  .accordion .panel[data-active] :is(.number, .verticalTitle, .background, .title, .description, .preview) {
+  .accordion .panel[data-active] :is(.collapsed, .copy .number, .background, .title, .description, .preview) {
     transition: none;
   }
 }
