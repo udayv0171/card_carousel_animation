@@ -1,0 +1,290 @@
+@font-face {
+  font-family: 'Ravwolf Manrope';
+  src: url('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+.section {
+  width: 100%;
+  background: #fff;
+  color: #000;
+  font-family: 'Ravwolf Manrope', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-align: left;
+  letter-spacing: normal;
+}
+
+.section :is(h2, h3, p) {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+/* Inherit the site's width cap when supplied. The rows size to their content. */
+.frame {
+  container-type: inline-size;
+  max-width: var(--our-services-max-width, 1600px);
+  margin-inline: auto;
+  padding-block: 90px 122px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 96px;
+}
+
+.header {
+  margin-inline: calc(100% * 79 / 1280) calc(100% * 80 / 1280);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.header h2 {
+  font-size: clamp(32px, 20px + 1.25cqw, 40px);
+  line-height: calc(49 / 36);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.header p {
+  margin-top: 11px;
+  width: calc(100% * 550 / 1121);
+  text-wrap: pretty;
+  font-size: clamp(18px, 12px + 0.625cqw, 22px);
+  line-height: 1.35;
+  font-weight: 500;
+}
+
+.accordion {
+  --panel-easing: cubic-bezier(0.32, 0.72, 0.28, 1);
+  --content-out: 190ms;
+  --content-in: 245ms ease 175ms;
+  --vertical-out: 150ms ease;
+  --vertical-in: 200ms ease 100ms;
+  --preview-in: 285ms cubic-bezier(0.16, 1, 0.3, 1) 325ms;
+
+  margin-inline: calc(100% * 105 / 1280);
+  aspect-ratio: 1070 / 426;
+  min-height: 320px;
+  min-width: 0;
+  container-type: inline-size;
+  display: flex;
+  isolation: isolate;
+  font-size: clamp(14px, 10px + 0.3125cqw, 15px);
+  line-height: calc(19 / 14);
+  font-weight: 400;
+}
+
+.panel {
+  /* Anchor artwork and text to the accordion, independent of the visible width. */
+  --unit: calc(100cqw / 1070);
+  --canvas: calc(758 * var(--unit));
+  --rail: calc(78 * var(--unit));
+  --radius: 14px;
+  position: relative;
+  flex: 0 0 var(--rail);
+  transition: flex-grow 720ms var(--panel-easing);
+}
+
+.panel[data-active='true'] {
+  /* Flex distributes the remaining width among all moving panels, even on reversal. */
+  flex-grow: 10;
+}
+
+/* Extend only the painted surface under the next card toward the active one.
+   The active outline, flex widths and button hit areas stay on their own bounds. */
+.surface {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+
+.panel:has(~ .panel[data-active='true']) .surface {
+  right: calc(-2 * var(--radius));
+}
+
+.panel[data-active='true'] ~ .panel .surface {
+  left: calc(-2 * var(--radius));
+}
+
+/* Knock out the strokes behind this card before painting its centred outline. */
+.surface::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: calc(var(--radius) + 1px);
+  background: #fff;
+}
+
+.outline {
+  position: absolute;
+  z-index: 1;
+  overflow: visible;
+  fill: none;
+  stroke: #afafaf;
+  stroke-width: 1px;
+}
+
+.outline rect {
+  rx: var(--radius);
+}
+
+.trigger {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: var(--radius);
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.trigger:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+.expanded {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--canvas);
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+.background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.copy {
+  position: absolute;
+  top: calc(17 * var(--unit) + 1lh);
+  left: calc(25 * var(--unit));
+}
+
+.number {
+  position: absolute;
+  top: calc(17 * var(--unit));
+  left: calc(29 * var(--unit));
+  color: #afafaf;
+  transition: left 780ms var(--panel-easing);
+}
+
+.panel[data-active='true'] .number {
+  left: calc(25 * var(--unit));
+}
+
+.copy .title {
+  width: fit-content;
+  margin-top: 8px;
+  font-size: clamp(18px, 12px + 8 * var(--unit), 22px);
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.copy .description {
+  margin-top: 6px;
+  color: #66666e;
+  font-size: clamp(16px, 12px + 4 * var(--unit), 17px);
+  line-height: 1.375;
+  font-weight: 500;
+}
+
+/* The horizontal and vertical labels crossfade without rotating between states. */
+.verticalTitle {
+  position: absolute;
+  bottom: calc(18 * var(--unit));
+  left: calc(100% - var(--rail) + 28 * var(--unit));
+  white-space: nowrap;
+  transform-origin: bottom left;
+  transform: rotate(-90deg) translateY(100%);
+  transition: opacity var(--vertical-in);
+}
+
+.panel:nth-child(n + 4) .verticalTitle {
+  left: calc(100% - var(--rail) + 27 * var(--unit));
+}
+
+.panel[data-active='true'] .verticalTitle {
+  opacity: 0;
+  transition: opacity var(--vertical-out);
+}
+
+.background,
+.title,
+.description {
+  opacity: 0;
+  transition: opacity var(--content-out) ease;
+}
+
+.panel[data-active='true'] :is(.background, .title, .description) {
+  opacity: 1;
+  transition: opacity var(--content-in);
+}
+
+.preview {
+  position: absolute;
+  right: calc(0.5 * var(--unit));
+  bottom: calc(0.5 * var(--unit));
+  width: calc(635.5 * var(--unit));
+  height: calc(218.5 * var(--unit));
+  overflow: hidden;
+  border-radius: calc(16 * var(--unit)) 0;
+  background: #0000000d;
+  opacity: 0;
+  transform: translateY(16px);
+  /* Reset the entrance offset only after the outgoing preview is invisible. */
+  transition: opacity var(--content-out) ease, transform 0s var(--content-out);
+}
+
+.panel[data-active='true'] .preview {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity var(--preview-in), transform var(--preview-in);
+}
+
+.crop {
+  position: absolute;
+  top: calc(6 * var(--unit));
+  left: calc(6 * var(--unit));
+  width: calc(630.484 * var(--unit));
+  height: calc(212.5 * var(--unit));
+  border-radius: calc(13 * var(--unit)) 0;
+  overflow: hidden;
+}
+
+.crop img {
+  display: block;
+  /* Scale the original bitmap uniformly so the browser keeps the fractional crop. */
+  width: calc(2109 * var(--unit));
+  max-width: none;
+  height: auto;
+  transform-origin: top left;
+  transform: scale(calc(630.484 * 1.1256 / 2109));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accordion .panel,
+  .accordion .panel[data-active] :is(.number, .verticalTitle, .background, .title, .description, .preview) {
+    transition: none;
+  }
+}
